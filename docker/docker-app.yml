@@ -1,0 +1,72 @@
+name: "app"
+
+networks:
+  glonass_cluster:
+    external: true
+
+x-app: &app
+  restart: unless-stopped
+  volumes:
+    - ./envs:/server/envs:ro
+  deploy:
+    resources:
+      limits:
+        cpus: "1.0"
+        memory: 1.5G
+      reservations:
+        cpus: "0.25"
+        memory: 512M
+  logging:
+    driver: "json-file"
+    options:
+      max-size: "100m"
+      max-file: "3"
+
+
+x-app-build: &app-build
+  context: ..
+  dockerfile: ./docker/gate/Dockerfile
+
+x-common-env: &common-env
+  DATABASE_URL: ${DATABASE_URL}
+  S3_URL: ${S3_URL}
+  S3_USER: ${S3_USER}
+  S3_PASSWORD: ${S3_PASSWORD}
+
+services:
+  gate:
+    <<: *app
+    container_name: gate
+    build:
+      <<: *app-build
+      args:
+        SERVICE_NAME: gate
+    environment:
+      <<: *common-env
+    command: sh -c "bunx ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./libs/integrations/src/ormconfig.ts migration:run && bun run start:prod:gate"
+    restart: "no"
+    depends_on:
+      - postgres
+      - minio
+      - redis
+      - nginx
+    networks:
+      - glonass_cluster
+
+  bot:
+    <<: *app
+    container_name: bot
+    build:
+      <<: *app-build
+      args:
+        SERVICE_NAME: bot
+    command: [ "bun", "dist/src/bot/main.js" ]
+    environment:
+      <<: *common-env
+    depends_on:
+      - postgres
+      - redis
+      - minio
+      - nginx
+    networks:
+      - glonass_cluster

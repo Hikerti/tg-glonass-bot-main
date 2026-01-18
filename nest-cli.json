@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "entryFile": "main",
+  "compilerOptions": {
+    "assets": [],
+    "watchAssets": true
+  },
+  "projects": {
+    "bot": {
+      "type": "application",
+      "root": "src/bot",
+      "entryFile": "main",
+      "sourceRoot": "src/bot",
+      "compilerOptions": {
+        "outDir": "dist/bot"
+      }
+    },
+    "gate": {
+      "type": "application",
+      "root": "src/gate",
+      "entryFile": "main",
+      "sourceRoot": "src/gate",
+      "compilerOptions": {
+        "outDir": "dist/gate"
+      }
+    },
+    "domains": {
+      "type": "library",
+      "root": "libs/domains",
+      "entryFile": "index",
+      "sourceRoot": "libs/domains/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/domains/tsconfig.lib.json"
+      }
+    },
+    "infrastract": {
+      "type": "library",
+      "root": "libs/infrastract",
+      "entryFile": "index",
+      "sourceRoot": "libs/infrastract/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/infrastract/tsconfig.lib.json"
+      }
+    },
+    "integrations": {
+      "type": "library",
+      "root": "libs/integrations",
+      "entryFile": "index",
+      "sourceRoot": "libs/integrations/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/integrations/tsconfig.lib.json"
+      }
+    },
+    "shared": {
+      "type": "library",
+      "root": "libs/shared",
+      "entryFile": "index",
+      "sourceRoot": "libs/shared/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/shared/tsconfig.lib.json"
+      }
+    },
+    "systems": {
+      "type": "library",
+      "root": "libs/systems",
+      "entryFile": "index",
+      "sourceRoot": "libs/systems/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/systems/tsconfig.lib.json"
+      }
+    }
+  },
+  "monorepo": true,
+  "root": "src"
+}
