@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { PostType } from "@domains";
 import { AbstractNotificationService, ChannelJobData } from "../forwarding-message";
+import axios from 'axios';
 
 @Injectable()
 export class MailService extends AbstractNotificationService {
@@ -10,7 +11,7 @@ export class MailService extends AbstractNotificationService {
     private readonly configs = {
         [PostType.MAIL]: { user: 'kz@ostrov59.ru', pass: 'ROk6aJeARaM980lQb5QX', host: 'smtp.mail.ru' },
         [PostType.MAIL2]: { user: 'm.zharovskyh@ostrov59.ru', pass: 'PASSWORD_HERE', host: 'smtp.mail.ru' },
-        [PostType.MAIL3]: { user: 'avtolyx18@yandex.ru', pass: 'PASSWORD_HERE', host: 'smtp.yandex.ru' }
+        [PostType.MAIL3]: { user: 'avtolyx18@yandex.ru', pass: 'avtknadnbziiesgl', host: 'smtp.yandex.ru' }
     };
 
     constructor() {
@@ -32,20 +33,31 @@ export class MailService extends AbstractNotificationService {
 
         if (!transporter) return;
 
-        for (const user of users) {
-            if (user.email) {
+        const attachments = await Promise.all(
+            (media || []).map(async (url) => {
                 try {
-                    await transporter.sendMail({
-                        from: config.user,
-                        to: user.email,
-                        subject: subject || 'Рассылка',
-                        text,
-                        attachments: media.map(url => ({ path: url }))
-                    });
-                    await new Promise(resolve => setTimeout(resolve, 40));
+                    const res = await axios.get(url, { responseType: 'arraybuffer' });
+                    return { filename: url.split('/').pop(), content: Buffer.from(res.data) };
                 } catch (e) {
-                    this.logger.error(`Mail error: ${e.message}`);
+                    return null;
                 }
+            })
+        );
+        const validAttachments = attachments.filter(a => a !== null);
+
+        for (const user of users) {
+            if (!user.email) continue;
+            try {
+                await transporter.sendMail({
+                    from: config.user,
+                    to: user.email,
+                    subject: subject || 'Уведомление',
+                    text,
+                    attachments: validAttachments 
+                });
+                await new Promise(res => setTimeout(res, 100));
+            } catch (e) {
+                this.logger.error(`Error ${user.email}: ${e.message}`);
             }
         }
     }

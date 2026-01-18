@@ -51,7 +51,7 @@ export class AdminPostsService {
             ctx.session.post = {};
 
             const response = await axios.get(`${this.config.get<string>('GATE_URL')}/posts`, {
-                params: { page, limit, typePost },
+                params: { page, limit, type: typePost },
             });
 
             const data: PaginationType<PostDTO> = response.data;

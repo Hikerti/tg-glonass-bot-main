@@ -201,20 +201,35 @@ export class AdminPostsWizardUpdateService extends AdminGetMedia {
         ]));
     }
 
-    @Action('confirm')
+@Action('confirm')
     async confirm(@Ctx() ctx: MyContext) {
         const s = this.state(ctx);
         try {
             const url = `${this.config.get('GATE_URL')}/posts/${s.postId}`;
-            await axios.put(url, { text: s.text, media: [...s.media, ...s.newMedia] });
+            
+            await axios.put(url, { 
+                text: s.text, 
+                media: [...s.media, ...s.newMedia] 
+            });
             
             const { data: updatedPost } = await axios.get(url);
-            const schedulers = { vk: this.vkScheduler, tg: this.broadcastScheduler, mail: this.mailScheduler };
-            await schedulers[updatedPost.type as keyof typeof schedulers]?.updatePost(updatedPost);
+            
+            const schedulers = { 
+                vk: this.vkScheduler, 
+                tg: this.broadcastScheduler, 
+                mail: this.mailScheduler 
+            };
 
-            await ctx.reply('Сохранено');
+            const targetScheduler = schedulers[updatedPost.type as keyof typeof schedulers] as any;
+            
+            if (targetScheduler && typeof targetScheduler.updatePost === 'function') {
+                await targetScheduler.updatePost(updatedPost);
+            }
+
+            await ctx.reply('✅ Изменения успешно сохранены и обновлены в очередях');
         } catch (e) {
-            await ctx.reply('Ошибка сохранения');
+            console.error(e);
+            await ctx.reply('❌ Ошибка при сохранении данных');
         }
         return ctx.scene.leave();
     }

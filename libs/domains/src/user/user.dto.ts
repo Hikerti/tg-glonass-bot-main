@@ -46,6 +46,7 @@ export class UserDTO {
             email: model.email,
             tgId: model.tgId ?? null,
             vkId: model.vkId ?? null,
+            typeEmail: model.typeEmail,
             role: model.role,
             createdAt: dateToString(model.createdAt),
             updatedAt: dateToString(model.updatedAt),

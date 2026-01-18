@@ -4,7 +4,6 @@ import axios from "axios";
 import { ChannelJobData } from "../forwarding-message";
 import { VkMediaService } from "./vk-photo.service";
 import { PostType } from "@domains";
-
 @Injectable()
 export class VkService {
     private readonly logger = new Logger(VkService.name);
@@ -16,24 +15,48 @@ export class VkService {
     }
 
     public async send(data: ChannelJobData) {
-        const { token, groupId } = this.configs[data.type];
-        if (data.postToMessage) {
-            const attachments = data.media?.length 
-                ? await this.mediaService.uploadMedia(data.media, token, groupId, 'message') 
-                : '';
+        const config = this.configs[data.type];
+        if (!config) return;
+
+        const { token, groupId } = config;
+        let attachments = '';
+
+        if (data.media?.length) {
+            try {
+                const uploadType = data.postToWall ? 'wall' : 'message';
+                attachments = await this.mediaService.uploadMedia(data.media, token, groupId, uploadType);
+            } catch (e) {
+                this.logger.error(`Media Error: ${e.message}`);
+            }
+        }
+
+        if (data.postToWall) {
+            await axios.post('https://api.vk.com/method/wall.post', null, {
+                params: {
+                    access_token: token,
+                    v: '5.131',
+                    owner_id: `-${groupId}`,
+                    message: data.text,
+                    attachments,
+                    from_group: 1, 
+                }
+            }).catch(e => this.logger.error(`Wall Error: ${e.message}`));
+        }
+
+        if (data.postToMessage && data.users?.length) {
             for (const user of data.users) {
                 if (!user.vkId) continue;
                 await axios.post('https://api.vk.com/method/messages.send', null, {
                     params: {
                         access_token: token,
                         v: '5.131',
-                        user_id: user.vkId,
+                        peer_id: user.vkId,
                         message: data.text,
                         attachment: attachments,
-                        random_id: Date.now() + Math.random(),
+                        random_id: Math.floor(Math.random() * 1e9),
                     }
-                }).catch(e => this.logger.error(e.message));
-                await new Promise(r => setTimeout(r, 40));
+                }).catch(e => this.logger.error(`Msg Error ${user.vkId}: ${e.message}`));
+                await new Promise(r => setTimeout(r, 50)); 
             }
         }
     }

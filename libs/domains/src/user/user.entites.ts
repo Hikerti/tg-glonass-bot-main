@@ -42,6 +42,7 @@ export class User {
         type: 'enum',
         name: 'type_email',
         enum: UserTypeEmail,
+        nullable: true,
     })
     typeEmail: UserTypeEmail;
 

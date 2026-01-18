@@ -15,7 +15,6 @@ export class PostDTO {
     @IsString()
     interval: string;
 
-    @IsArray()
     @IsString()
     date: string;
 

@@ -123,7 +123,6 @@ export class UserRepository {
                 name: name ?? `VK User ${vkId}`,
                 role: UserRole.CLIENT,
                 email: null,
-                typeEmail: null,
                 tgId: null,
             });
         } else {

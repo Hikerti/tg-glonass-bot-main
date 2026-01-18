@@ -113,6 +113,8 @@ export class AdminUsersWizardService {
                 [Markup.button.callback('avtolyx18@yandex.ru', 'mail3')],
             ])
         );
+
+        ctx.wizard.next();
     }
 
     @WizardStep(5)
