@@ -26,6 +26,14 @@ export class UserRepository {
         return UserDTO.fromModel(user);
     }
 
+    async unsubscribeByEmail(email: string) {
+        const user = await this.userRepository.findOne({ where: { email } });
+        if (user) {
+            user.email = null;
+            user.typeEmail = null;
+            await this.userRepository.save(user);
+        }
+    }
     async createMany(users: UserDTO.Create[]): Promise<UserDTO[]> {
         const userEntities = users.map(u => this.userRepository.create({
             name: u.name,

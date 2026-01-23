@@ -7,6 +7,7 @@ import {
     Param,
     Body,
     Query,
+    Patch,
     ParseIntPipe
 } from '@nestjs/common';
 import { UserService } from './user.service';
@@ -41,6 +42,12 @@ export class UserController {
         @Body() dto: UserDTO.Update
     ): Promise<UserDTO> {
         return await this.userService.update(id, dto);
+    }
+
+    @Patch('unsubscribe-by-email')
+    async unsubscribe(@Body() data: { email: string }) {
+        await this.userService.unsubscribeByEmail(data.email);
+        return { success: true };
     }
 
     @Delete(':id')

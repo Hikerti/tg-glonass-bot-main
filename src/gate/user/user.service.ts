@@ -15,6 +15,10 @@ export class UserService {
         return await this.userRepository.create(dto);
     }
 
+    async unsubscribeByEmail(email: string) {
+        return await this.userRepository.unsubscribeByEmail(email);
+    }
+
     async createMany(dto: UserDTO.Create[]): Promise<UserDTO[]> {
         return await this.userRepository.createMany(dto);
     }
